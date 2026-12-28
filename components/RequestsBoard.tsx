@@ -3,17 +3,23 @@
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
-import type { TrainingRequest } from "@/lib/requests";
+import type { RequestStatus, TrainingRequest } from "@/lib/requests";
 import { useSubmittedRequests } from "@/lib/submittedRequests";
 import { RequestList, type RequestLabels } from "./RequestList";
+import { StatusPieChart } from "./StatusPieChart";
 import { StatusFilter, type FilterOption, type FilterValue } from "./StatusFilter";
 
-const filterValues: FilterValue[] = ["all", "pending", "approved", "rejected"];
+const statuses: RequestStatus[] = ["pending", "approved", "rejected"];
+const filterValues: FilterValue[] = ["all", ...statuses];
 
 type Props = {
   locale: Locale;
   sampleRequests: TrainingRequest[];
-  labels: RequestLabels & { empty: string; filter: Dictionary["filter"] };
+  labels: RequestLabels & {
+    chartTitle: string;
+    empty: string;
+    filter: Dictionary["filter"];
+  };
 };
 
 export function RequestsBoard({ locale, sampleRequests, labels }: Props) {
@@ -37,6 +43,14 @@ export function RequestsBoard({ locale, sampleRequests, labels }: Props) {
 
   return (
     <div className="mt-8 grid gap-6">
+      <StatusPieChart
+        title={labels.chartTitle}
+        items={statuses.map((status) => ({
+          status,
+          label: labels.status[status],
+          count: withStatus(status).length,
+        }))}
+      />
       <StatusFilter
         label={labels.filter.label}
         options={options}

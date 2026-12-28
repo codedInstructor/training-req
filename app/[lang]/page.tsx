@@ -22,6 +22,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
         locale={lang}
         sampleRequests={getSampleRequests(lang)}
         labels={{
+          chartTitle: dict.home.chartTitle,
           empty: dict.home.empty,
           filter: dict.filter,
           status: dict.status,

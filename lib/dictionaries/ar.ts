@@ -24,6 +24,7 @@ export const ar: Dictionary = {
     title: "جميع الطلبات",
     intro: "كل طلبات التدريب التي قدّمها الموظفون، من الأحدث إلى الأقدم.",
     submitRequest: "تقديم طلب",
+    chartTitle: "الطلبات حسب الحالة",
     empty: "لا توجد طلبات بهذه الحالة.",
   },
   filter: {

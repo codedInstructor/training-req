@@ -32,6 +32,7 @@ export const en = {
     title: "All requests",
     intro: "Every training request employees have submitted, newest first.",
     submitRequest: "Submit a request",
+    chartTitle: "Requests by status",
     empty: "No requests with this status.",
   },
   filter: {
