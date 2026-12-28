@@ -1,49 +1,46 @@
 import type { CSSProperties } from "react";
 import type { Dictionary } from "@/lib/dictionaries/en";
-import { RequestItem, type RequestView } from "./RequestItem";
+import type { Locale } from "@/lib/i18n";
+import type { TrainingRequest } from "@/lib/requests";
+import { RequestItem } from "./RequestItem";
+
+export type RequestLabels = Pick<Dictionary, "fields" | "departments" | "status">;
 
 // Shared by the header and every row, so the columns line up.
 const columns = {
-  "--request-columns": "1.3fr 1.9fr 0.9fr 0.9fr 0.8fr 0.9fr",
+  "--request-columns": "1.3fr 1.6fr 1.8fr 0.9fr 1fr 1fr 0.9fr",
 } as CSSProperties;
 
-type Props = {
-  requests: RequestView[];
-  fields: Dictionary["fields"];
-  statusLabels: Dictionary["status"];
-};
+type Props = { requests: TrainingRequest[]; locale: Locale; labels: RequestLabels };
 
-export function RequestList({ requests, fields, statusLabels }: Props) {
+export function RequestList({ requests, locale, labels }: Props) {
+  const { fields } = labels;
   const headings = [
     fields.employee,
-    fields.course,
-    fields.submitted,
+    fields.training,
+    fields.reason,
+    fields.price,
     fields.starts,
-    fields.cost,
+    fields.submitted,
     fields.status,
   ];
 
   return (
     <div
       style={columns}
-      className="lg:overflow-hidden lg:rounded-lg lg:border lg:border-line lg:bg-surface"
+      className="xl:overflow-hidden xl:rounded-lg xl:border xl:border-line xl:bg-surface"
     >
       <div
         aria-hidden="true"
-        className="hidden gap-4 px-5 py-3 text-sm font-medium text-muted lg:grid lg:grid-cols-(--request-columns)"
+        className="hidden gap-4 px-5 py-3 text-sm font-medium text-muted xl:grid xl:grid-cols-(--request-columns)"
       >
         {headings.map((heading) => (
           <span key={heading}>{heading}</span>
         ))}
       </div>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:block">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:block">
         {requests.map((request) => (
-          <RequestItem
-            key={request.id}
-            request={request}
-            fields={fields}
-            statusLabel={statusLabels[request.status]}
-          />
+          <RequestItem key={request.id} request={request} locale={locale} labels={labels} />
         ))}
       </ul>
     </div>

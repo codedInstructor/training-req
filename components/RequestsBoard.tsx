@@ -2,24 +2,27 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionaries/en";
-import type { RequestView } from "./RequestItem";
-import { RequestList } from "./RequestList";
+import type { Locale } from "@/lib/i18n";
+import type { TrainingRequest } from "@/lib/requests";
+import { useSubmittedRequests } from "@/lib/submittedRequests";
+import { RequestList, type RequestLabels } from "./RequestList";
 import { StatusFilter, type FilterOption, type FilterValue } from "./StatusFilter";
 
 const filterValues: FilterValue[] = ["all", "pending", "approved", "rejected"];
 
 type Props = {
-  requests: RequestView[];
-  labels: {
-    empty: string;
-    filter: Dictionary["filter"];
-    status: Dictionary["status"];
-    fields: Dictionary["fields"];
-  };
+  locale: Locale;
+  sampleRequests: TrainingRequest[];
+  labels: RequestLabels & { empty: string; filter: Dictionary["filter"] };
 };
 
-export function RequestsBoard({ requests, labels }: Props) {
+export function RequestsBoard({ locale, sampleRequests, labels }: Props) {
   const [selected, setSelected] = useState<FilterValue>("all");
+  const submittedRequests = useSubmittedRequests();
+
+  const requests = [...submittedRequests, ...sampleRequests].sort((a, b) =>
+    b.submittedOn.localeCompare(a.submittedOn),
+  );
 
   const withStatus = (value: FilterValue) =>
     value === "all" ? requests : requests.filter((request) => request.status === value);
@@ -41,7 +44,7 @@ export function RequestsBoard({ requests, labels }: Props) {
         onSelect={setSelected}
       />
       {visible.length > 0 ? (
-        <RequestList requests={visible} fields={labels.fields} statusLabels={labels.status} />
+        <RequestList requests={visible} locale={locale} labels={labels} />
       ) : (
         <p className="rounded-lg border border-line bg-surface p-8 text-center text-muted">
           {labels.empty}

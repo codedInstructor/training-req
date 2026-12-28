@@ -13,3 +13,4 @@ Then open http://localhost:3000.
 - `components` – reusable components
 - `lib/dictionaries` – English and Arabic text
 - `lib/requests.ts` – made-up sample data
+- `lib/submittedRequests.ts` – saves new requests in the browser (no database yet)

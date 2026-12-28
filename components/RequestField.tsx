@@ -6,8 +6,8 @@ type Props = { label: string; children: ReactNode; className?: string };
 export function RequestField({ label, children, className = "" }: Props) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <dt className="text-sm text-muted lg:sr-only">{label}</dt>
-      <dd>{children}</dd>
+      <dt className="text-sm text-muted xl:sr-only">{label}</dt>
+      <dd className="wrap-anywhere">{children}</dd>
     </div>
   );
 }

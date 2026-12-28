@@ -1,27 +1,33 @@
+import type { Department } from "./departments";
 import type { Locale } from "./i18n";
+import type { Price } from "./money";
 
 export type RequestStatus = "pending" | "approved" | "rejected";
 
 type LocalizedText = Record<Locale, string>;
 
+/** A request in one language, ready to show on screen. */
 export type TrainingRequest = {
   id: string;
-  employee: LocalizedText;
-  department: LocalizedText;
-  course: LocalizedText;
-  provider: LocalizedText;
-  submittedOn: string;
+  employee: string;
+  department: Department;
+  training: string;
+  reason: string;
+  /** Empty when the employee has no specific provider. */
+  provider: string;
+  /** Empty for requests sent before the form asked for a start date. */
   startsOn: string;
-  costKwd: number;
+  /** Null when the employee did not give a price. */
+  price: Price | null;
+  submittedOn: string;
   status: RequestStatus;
 };
 
-const departments = {
-  finance: { en: "Finance", ar: "المالية" },
-  hr: { en: "Human Resources", ar: "الموارد البشرية" },
-  it: { en: "Information Technology", ar: "تقنية المعلومات" },
-  marketing: { en: "Marketing", ar: "التسويق" },
-  operations: { en: "Operations", ar: "العمليات" },
+type SampleRequest = Omit<TrainingRequest, "employee" | "training" | "reason" | "provider"> & {
+  employee: LocalizedText;
+  training: LocalizedText;
+  reason: LocalizedText;
+  provider: LocalizedText | null;
 };
 
 const providers = {
@@ -34,108 +40,150 @@ const providers = {
  * Made-up data only. The family names are Arabic words such as "example",
  * "sample" and "imaginary", so they cannot be mistaken for real people.
  */
-const requests: TrainingRequest[] = [
+const sampleRequests: SampleRequest[] = [
   {
     id: "TR-1010",
     employee: { en: "Noor Al-Mithal", ar: "نور المثال" },
-    department: departments.it,
-    course: { en: "Cloud Security Fundamentals", ar: "أساسيات أمن الحوسبة السحابية" },
+    department: "it",
+    training: { en: "Cloud Security Fundamentals", ar: "أساسيات أمن الحوسبة السحابية" },
+    reason: {
+      en: "I look after our cloud accounts and want to keep them secure.",
+      ar: "أدير حساباتنا السحابية وأريد الحفاظ على أمانها.",
+    },
     provider: providers.academy,
-    submittedOn: "2026-12-22",
     startsOn: "2027-02-07",
-    costKwd: 420,
+    price: { amount: 420, currency: "KWD" },
+    submittedOn: "2026-12-22",
     status: "pending",
   },
   {
     id: "TR-1009",
     employee: { en: "Sami Al-Tajreebi", ar: "سامي التجريبي" },
-    department: departments.finance,
-    course: { en: "Advanced Excel for Financial Reporting", ar: "إكسل المتقدم لإعداد التقارير المالية" },
+    department: "finance",
+    training: { en: "Advanced Excel for Financial Reporting", ar: "إكسل المتقدم لإعداد التقارير المالية" },
+    reason: {
+      en: "Monthly reports take me too long to prepare by hand.",
+      ar: "يستغرق إعداد التقارير الشهرية يدويًا وقتًا طويلًا.",
+    },
     provider: providers.online,
-    submittedOn: "2026-12-20",
     startsOn: "2027-01-17",
-    costKwd: 95,
+    price: { amount: 95, currency: "USD" },
+    submittedOn: "2026-12-20",
     status: "pending",
   },
   {
     id: "TR-1008",
     employee: { en: "Hala Al-Khayali", ar: "هلا الخيالي" },
-    department: departments.marketing,
-    course: { en: "Content Strategy Workshop", ar: "ورشة استراتيجية المحتوى" },
+    department: "marketing",
+    training: { en: "Content Strategy Workshop", ar: "ورشة استراتيجية المحتوى" },
+    reason: {
+      en: "We are planning new campaigns and need a clear content plan.",
+      ar: "نخطط لحملات جديدة ونحتاج إلى خطة محتوى واضحة.",
+    },
     provider: providers.institute,
-    submittedOn: "2026-12-17",
     startsOn: "2027-01-24",
-    costKwd: 180,
+    price: { amount: 180, currency: "KWD" },
+    submittedOn: "2026-12-17",
     status: "approved",
   },
   {
     id: "TR-1007",
     employee: { en: "Tariq Al-Namouthaj", ar: "طارق النموذج" },
-    department: departments.operations,
-    course: { en: "Project Management Essentials", ar: "أساسيات إدارة المشاريع" },
+    department: "operations",
+    training: { en: "Project Management Essentials", ar: "أساسيات إدارة المشاريع" },
+    reason: {
+      en: "I will lead my first project next quarter.",
+      ar: "سأقود أول مشروع لي في الربع القادم.",
+    },
     provider: providers.academy,
-    submittedOn: "2026-12-14",
     startsOn: "2027-02-14",
-    costKwd: 350,
+    price: { amount: 350, currency: "KWD" },
+    submittedOn: "2026-12-14",
     status: "approved",
   },
   {
     id: "TR-1006",
     employee: { en: "Reem Al-Iftiradi", ar: "ريم الافتراضي" },
-    department: departments.hr,
-    course: { en: "Interviewing and Hiring Skills", ar: "مهارات المقابلات والتوظيف" },
-    provider: providers.institute,
-    submittedOn: "2026-12-10",
+    department: "hr",
+    training: { en: "Interviewing and Hiring Skills", ar: "مهارات المقابلات والتوظيف" },
+    reason: {
+      en: "I have started interviewing candidates for my team.",
+      ar: "بدأت بإجراء مقابلات مع المرشحين لفريقي.",
+    },
+    provider: null,
     startsOn: "2027-01-10",
-    costKwd: 140,
+    price: { amount: 140, currency: "KWD" },
+    submittedOn: "2026-12-10",
     status: "pending",
   },
   {
     id: "TR-1005",
     employee: { en: "Ziad Al-Mithal", ar: "زياد المثال" },
-    department: departments.it,
-    course: { en: "International Developer Conference", ar: "المؤتمر الدولي للمطورين" },
+    department: "it",
+    training: { en: "International Developer Conference", ar: "المؤتمر الدولي للمطورين" },
+    reason: {
+      en: "I want to learn what other development teams are doing.",
+      ar: "أريد التعرّف على ما تقوم به فرق التطوير الأخرى.",
+    },
     provider: providers.online,
-    submittedOn: "2026-12-06",
     startsOn: "2027-03-09",
-    costKwd: 1250,
+    price: { amount: 1250, currency: "USD" },
+    submittedOn: "2026-12-06",
     status: "rejected",
   },
   {
     id: "TR-1004",
     employee: { en: "Maya Al-Tajreebi", ar: "مايا التجريبي" },
-    department: departments.finance,
-    course: { en: "Budget Planning and Forecasting", ar: "تخطيط الميزانية والتنبؤ المالي" },
+    department: "finance",
+    training: { en: "Budget Planning and Forecasting", ar: "تخطيط الميزانية والتنبؤ المالي" },
+    reason: {
+      en: "I am taking over the yearly budget for my department.",
+      ar: "سأتولى إعداد الميزانية السنوية لقسمي.",
+    },
     provider: providers.academy,
-    submittedOn: "2026-12-01",
     startsOn: "2027-01-12",
-    costKwd: 275,
+    price: { amount: 275, currency: "KWD" },
+    submittedOn: "2026-12-01",
     status: "approved",
   },
   {
     id: "TR-1003",
     employee: { en: "Omar Al-Khayali", ar: "عمر الخيالي" },
-    department: departments.operations,
-    course: { en: "Workplace Safety and First Aid", ar: "السلامة المهنية والإسعافات الأولية" },
-    provider: providers.institute,
-    submittedOn: "2026-11-26",
+    department: "operations",
+    training: { en: "Workplace Safety and First Aid", ar: "السلامة المهنية والإسعافات الأولية" },
+    reason: {
+      en: "Our site needs one more trained first aider.",
+      ar: "يحتاج موقعنا إلى مسعف مدرَّب إضافي.",
+    },
+    provider: null,
     startsOn: "2027-01-05",
-    costKwd: 60,
+    price: null,
+    submittedOn: "2026-11-26",
     status: "approved",
   },
   {
     id: "TR-1002",
     employee: { en: "Lina Al-Namouthaj", ar: "لينا النموذج" },
-    department: departments.marketing,
-    course: { en: "Product Photography", ar: "تصوير المنتجات" },
+    department: "marketing",
+    training: { en: "Product Photography", ar: "تصوير المنتجات" },
+    reason: {
+      en: "I want to take product photos without hiring a studio.",
+      ar: "أريد تصوير المنتجات دون الاستعانة باستوديو.",
+    },
     provider: providers.online,
-    submittedOn: "2026-11-19",
     startsOn: "2026-12-29",
-    costKwd: 210,
+    price: { amount: 210, currency: "USD" },
+    submittedOn: "2026-11-19",
     status: "rejected",
   },
 ];
 
-export function getRequests(): TrainingRequest[] {
-  return [...requests].sort((a, b) => b.submittedOn.localeCompare(a.submittedOn));
+export function getSampleRequests(locale: Locale): TrainingRequest[] {
+  return sampleRequests.map((request) => ({
+    ...request,
+    employee: request.employee[locale],
+    training: request.training[locale],
+    reason: request.reason[locale],
+    provider: request.provider?.[locale] ?? "",
+  }));
 }
