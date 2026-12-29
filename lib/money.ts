@@ -33,3 +33,8 @@ export function convert({ amount, currency }: Price, kwdPerUsd: number): Price {
     ? { amount: amount * kwdPerUsd, currency: "KWD" }
     : { amount: amount / kwdPerUsd, currency: "USD" };
 }
+
+/** Rounds to the decimal places the currency uses: 3 for KWD, 2 for USD. */
+export function roundPrice({ amount, currency }: Price): Price {
+  return { amount: Number(amount.toFixed(decimalPlaces[currency])), currency };
+}

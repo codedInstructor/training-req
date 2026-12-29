@@ -10,3 +10,8 @@ export function todayIso(): string {
 export function isTodayOrLater(isoDate: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(isoDate) && isoDate >= todayIso();
 }
+
+/** The date in Kuwait, as YYYY-MM-DD, for a moment such as "2026-12-14T06:30:00Z". */
+export function kuwaitDate(moment: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(new Date(moment));
+}

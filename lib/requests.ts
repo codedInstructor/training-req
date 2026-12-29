@@ -15,13 +15,15 @@ export type TrainingRequest = {
   reason: string;
   /** Empty when the employee has no specific provider. */
   provider: string;
-  /** Empty for requests sent before the form asked for a start date. */
   startsOn: string;
   /** Null when the employee did not give a price. */
   price: Price | null;
   submittedOn: string;
   status: RequestStatus;
 };
+
+/** What the employee fills in. The database adds the rest. */
+export type NewRequest = Omit<TrainingRequest, "id" | "submittedOn" | "status">;
 
 type SampleRequest = Omit<TrainingRequest, "employee" | "training" | "reason" | "provider"> & {
   employee: LocalizedText;

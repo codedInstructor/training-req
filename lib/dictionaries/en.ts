@@ -34,6 +34,11 @@ export const en = {
     submitRequest: "Submit a request",
     chartTitle: "Requests by status",
     empty: "No requests with this status.",
+    loading: "Loading requests…",
+  },
+  loadError: {
+    message: "Submitted requests did not load, so some may be missing from this list.",
+    retry: "Try again",
   },
   filter: {
     label: "Filter by status",
@@ -67,6 +72,7 @@ export const en = {
     price: "How much does the course cost? (optional)",
     currency: "Currency",
     submit: "Submit request",
+    submitting: "Submitting…",
     cancel: "Cancel",
     errors: {
       employee: "Enter your name.",
@@ -78,7 +84,7 @@ export const en = {
       hasProvider: "Choose yes or no.",
       provider: "Enter the provider's name.",
       price: "Enter a number, such as 120 or 120.50. USD allows 2 decimal places and KWD allows 3.",
-      save: "Your request was not saved. Check that your browser allows this site to store data, then submit again.",
+      save: "Your request was not saved. Check your internet connection, then submit again.",
     },
   },
   dayDetails: {

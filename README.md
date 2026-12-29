@@ -13,4 +13,13 @@ Then open http://localhost:3000.
 - `components` – reusable components
 - `lib/dictionaries` – English and Arabic text
 - `lib/requests.ts` – made-up sample data
-- `lib/submittedRequests.ts` – saves new requests in the browser (no database yet)
+- `lib/submittedRequests.ts` – saves and loads requests in the Supabase table `training_requests`
+
+Before you start the app, create `.env.local` with the values from your Supabase project:
+
+```
+SUPABASE_URL=
+SUPABASE_PUBLISHABLE_KEY=
+```
+
+Until sign-in is added, anyone with the publishable key can read all requests and submit new ones. Use made-up data only.

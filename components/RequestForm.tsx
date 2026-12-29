@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { submitRequest } from "@/lib/actions";
 import { isTodayOrLater } from "@/lib/dates";
 import { departments, isDepartment } from "@/lib/departments";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 import { parseAmount, type Currency } from "@/lib/money";
-import { saveRequest } from "@/lib/submittedRequests";
 import { Button } from "./Button";
 import { ButtonLink } from "./ButtonLink";
 import { FormField } from "./FormField";
@@ -48,11 +48,14 @@ export function RequestForm({
   successLabels,
 }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
+  // Changes at once, so a fast double-click cannot save the request twice.
+  const isSaving = useRef(false);
   const [startsOn, setStartsOn] = useState("");
   const [hasProvider, setHasProvider] = useState<YesNo | null>(null);
   const [priceText, setPriceText] = useState("");
   const [currency, setCurrency] = useState<Currency>("KWD");
   const [errors, setErrors] = useState<Errors>({});
+  const [saving, setSaving] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   // Next.js keeps this screen alive after leaving it, so show a fresh form next time.
@@ -65,8 +68,9 @@ export function RequestForm({
       ?.focus();
   }, [errors]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSaving.current) return;
     const data = new FormData(event.currentTarget);
     const text = (name: FieldName) => String(data.get(name) ?? "").trim();
 
@@ -94,11 +98,20 @@ export function RequestForm({
       setErrors(found);
       return;
     }
-    if (!saveRequest({ employee, department, training, startsOn, reason, provider, price })) {
+
+    setErrors({});
+    isSaving.current = true;
+    setSaving(true);
+    const request = { employee, department, training, startsOn, reason, provider, price };
+    // The call itself fails when there is no internet connection.
+    const saved = await submitRequest(request).catch(() => false);
+    isSaving.current = false;
+    setSaving(false);
+
+    if (!saved) {
       setErrors({ save: labels.errors.save });
       return;
     }
-    setErrors({});
     setStartsOn("");
     setHasProvider(null);
     setPriceText("");
@@ -196,7 +209,9 @@ export function RequestForm({
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit">{labels.submit}</Button>
+        <Button type="submit" disabled={saving}>
+          {saving ? labels.submitting : labels.submit}
+        </Button>
         <ButtonLink href={homeHref} variant="secondary">
           {labels.cancel}
         </ButtonLink>

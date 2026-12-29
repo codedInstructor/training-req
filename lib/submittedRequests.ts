@@ -1,91 +1,84 @@
-"use client";
+import "server-only";
+import { connection } from "next/server";
+import { kuwaitDate } from "./dates";
+import type { Department } from "./departments";
+import type { Currency, Price } from "./money";
+import type { NewRequest, RequestStatus, TrainingRequest } from "./requests";
+import { getSupabase } from "./supabase";
 
-import { useMemo, useSyncExternalStore } from "react";
-import { todayIso } from "./dates";
-import { isDepartment } from "./departments";
-import { isPrice } from "./money";
-import type { TrainingRequest } from "./requests";
+const table = "training_requests";
+const timeoutMs = 10_000;
 
-// Until there is a database, submitted requests are kept in this browser only.
-const storageKey = "training-requests";
-const listeners = new Set<() => void>();
+type Row = {
+  id: number;
+  employee_name: string;
+  department: Department;
+  training: string;
+  start_date: string;
+  reason: string;
+  provider: string | null;
+  price: number | null;
+  currency: Currency | null;
+  status: RequestStatus;
+  submitted_at: string;
+};
 
-export type NewRequest = Pick<
-  TrainingRequest,
-  "employee" | "department" | "training" | "reason" | "provider" | "startsOn" | "price"
->;
-
-// Requests saved by an older version of the form have no start date or price.
-type StoredRequest = Omit<TrainingRequest, "startsOn" | "price"> &
-  Partial<Pick<TrainingRequest, "startsOn" | "price">>;
-
-function isDate(value: unknown): value is string {
-  return typeof value === "string" && !Number.isNaN(Date.parse(value));
-}
-
-function isRequest(value: unknown): value is StoredRequest {
-  if (typeof value !== "object" || value === null) return false;
-  const item = value as Record<string, unknown>;
-  const texts = [item.id, item.employee, item.training, item.reason, item.provider];
-  return (
-    texts.every((text) => typeof text === "string") &&
-    isDepartment(item.department) &&
-    isDate(item.submittedOn) &&
-    (!item.startsOn || isDate(item.startsOn)) &&
-    (!item.price || isPrice(item.price)) &&
-    (item.status === "pending" || item.status === "approved" || item.status === "rejected")
-  );
-}
-
-function parse(stored: string): TrainingRequest[] {
-  try {
-    const items: unknown = JSON.parse(stored);
-    if (!Array.isArray(items)) return [];
-    return items.filter(isRequest).map((item) => ({
-      ...item,
-      startsOn: item.startsOn ?? "",
-      price: item.price ?? null,
-    }));
-  } catch {
-    return [];
-  }
-}
-
-function read(): string {
-  try {
-    return localStorage.getItem(storageKey) ?? "[]";
-  } catch {
-    return "[]";
-  }
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+function toRequest(row: Row): TrainingRequest {
+  return {
+    id: String(row.id),
+    employee: row.employee_name,
+    department: row.department,
+    training: row.training,
+    reason: row.reason,
+    provider: row.provider ?? "",
+    startsOn: row.start_date,
+    price: row.price !== null && row.currency ? { amount: row.price, currency: row.currency } : null,
+    submittedOn: kuwaitDate(row.submitted_at),
+    status: row.status,
   };
 }
 
-/** Saves a request as pending. Returns false if the browser refuses to store it. */
-export function saveRequest(request: NewRequest): boolean {
-  const saved: TrainingRequest = {
-    ...request,
-    id: `new-${Date.now()}`,
-    submittedOn: todayIso(),
-    status: "pending",
-  };
-  try {
-    localStorage.setItem(storageKey, JSON.stringify([saved, ...parse(read())]));
-  } catch {
-    return false;
+/** Every saved request, newest first. Returns null if the database does not answer. */
+export async function getSubmittedRequests(): Promise<TrainingRequest[] | null> {
+  // Load fresh requests for each visit, not once when the app is built.
+  await connection();
+
+  const { data, error } = await getSupabase()
+    .from(table)
+    .select(
+      "id, employee_name, department, training, start_date, reason, provider, price, currency, status, submitted_at",
+    )
+    .order("submitted_at", { ascending: false })
+    .abortSignal(AbortSignal.timeout(timeoutMs))
+    .overrideTypes<Row[], { merge: false }>();
+
+  if (error) {
+    console.error("Could not load requests:", error.message);
+    return null;
   }
-  listeners.forEach((listener) => listener());
-  return true;
+  return data.map(toRequest);
 }
 
-export function useSubmittedRequests(): TrainingRequest[] {
-  const stored = useSyncExternalStore(subscribe, read, () => "[]");
-  return useMemo(() => parse(stored), [stored]);
+/** Saves a request. The database sets it as pending and adds the time. Returns false if it was not saved. */
+export async function insertRequest(
+  request: NewRequest,
+  exchangedPrice: Price | null,
+): Promise<boolean> {
+  const { error } = await getSupabase()
+    .from(table)
+    .insert({
+      employee_name: request.employee,
+      department: request.department,
+      training: request.training,
+      start_date: request.startsOn,
+      reason: request.reason,
+      provider: request.provider || null,
+      price: request.price?.amount ?? null,
+      currency: request.price?.currency ?? null,
+      exchanged_price: exchangedPrice?.amount ?? null,
+    })
+    .abortSignal(AbortSignal.timeout(timeoutMs));
+
+  if (error) console.error("Could not save the request:", error.message);
+  return !error;
 }

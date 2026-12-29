@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 import type { RequestStatus, TrainingRequest } from "@/lib/requests";
-import { useSubmittedRequests } from "@/lib/submittedRequests";
 import { RequestList, type RequestLabels } from "./RequestList";
 import { StatusPieChart } from "./StatusPieChart";
 import { StatusFilter, type FilterOption, type FilterValue } from "./StatusFilter";
@@ -14,7 +13,7 @@ const filterValues: FilterValue[] = ["all", ...statuses];
 
 type Props = {
   locale: Locale;
-  sampleRequests: TrainingRequest[];
+  requests: TrainingRequest[];
   labels: RequestLabels & {
     chartTitle: string;
     empty: string;
@@ -22,11 +21,10 @@ type Props = {
   };
 };
 
-export function RequestsBoard({ locale, sampleRequests, labels }: Props) {
+export function RequestsBoard({ locale, requests: unsorted, labels }: Props) {
   const [selected, setSelected] = useState<FilterValue>("all");
-  const submittedRequests = useSubmittedRequests();
 
-  const requests = [...submittedRequests, ...sampleRequests].sort((a, b) =>
+  const requests = [...unsorted].sort((a, b) =>
     b.submittedOn.localeCompare(a.submittedOn),
   );
 

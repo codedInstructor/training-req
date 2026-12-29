@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/ButtonLink";
 import { PageHeading } from "@/components/PageHeading";
-import { RequestsBoard } from "@/components/RequestsBoard";
+import { SubmittedRequestsBoard } from "@/components/SubmittedRequestsBoard";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 import { getSampleRequests } from "@/lib/requests";
 
@@ -18,18 +19,27 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           {dict.home.submitRequest}
         </ButtonLink>
       </div>
-      <RequestsBoard
-        locale={lang}
-        sampleRequests={getSampleRequests(lang)}
-        labels={{
-          chartTitle: dict.home.chartTitle,
-          empty: dict.home.empty,
-          filter: dict.filter,
-          status: dict.status,
-          fields: dict.fields,
-          departments: dict.departments,
-        }}
-      />
+      <Suspense
+        fallback={
+          <p role="status" className="mt-8 text-muted">
+            {dict.home.loading}
+          </p>
+        }
+      >
+        <SubmittedRequestsBoard
+          locale={lang}
+          requests={getSampleRequests(lang)}
+          errorLabels={dict.loadError}
+          labels={{
+            chartTitle: dict.home.chartTitle,
+            empty: dict.home.empty,
+            filter: dict.filter,
+            status: dict.status,
+            fields: dict.fields,
+            departments: dict.departments,
+          }}
+        />
+      </Suspense>
     </main>
   );
 }
