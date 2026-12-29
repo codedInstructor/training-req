@@ -44,3 +44,12 @@ export function formatPrice(price: Price, locale: Locale): string {
 export function formatConvertedPrice(price: Price, locale: Locale): string {
   return formatMoney(price, locale, false);
 }
+
+/** A length of time, such as "2.5 hours". */
+export function formatHours(hours: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocales[locale], {
+    style: "unit",
+    unit: "hour",
+    unitDisplay: "long",
+  }).format(hours);
+}

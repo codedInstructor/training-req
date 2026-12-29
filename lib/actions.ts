@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { insertRegistration } from "./courseData";
+import type { NewRegistration, RegistrationResult } from "./courses";
 import { isDepartment } from "./departments";
 import { fetchKwdPerUsd } from "./exchangeRate";
 import { convert, isPrice, roundPrice, type Price } from "./money";
@@ -27,4 +29,20 @@ export async function submitRequest(request: NewRequest): Promise<boolean> {
   const saved = await insertRequest(request, price && (await getExchangedPrice(price)));
   if (saved) revalidatePath("/[lang]", "page");
   return saved;
+}
+
+/** Registers an employee for a course. The database checks the seats and the start time. */
+export async function registerForCourse({
+  courseId,
+  employee,
+  department,
+}: NewRegistration): Promise<RegistrationResult> {
+  // Anyone can call this directly, so check the data again. The database checks the rest.
+  if (!Number.isSafeInteger(courseId) || typeof employee !== "string") return "failed";
+  if (!isDepartment(department)) return "failed";
+
+  const result = await insertRegistration({ courseId, employee: employee.trim(), department });
+  // Show the new number of seats, also when someone else took the last one.
+  if (result !== "failed") revalidatePath("/[lang]/courses", "page");
+  return result;
 }

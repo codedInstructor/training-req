@@ -31,7 +31,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   return (
     <html lang={lang} dir={getDirection(lang)} className={plex.variable}>
       <body className="min-h-dvh font-sans antialiased">
-        <SiteHeader locale={lang} appName={dict.appName} switchLabel={dict.switchLanguage} />
+        <SiteHeader
+          locale={lang}
+          appName={dict.appName}
+          coursesLabel={dict.courses.navLabel}
+          switchLabel={dict.switchLanguage}
+        />
         {children}
       </body>
     </html>

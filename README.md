@@ -14,6 +14,7 @@ Then open http://localhost:3000.
 - `lib/dictionaries` – English and Arabic text
 - `lib/requests.ts` – made-up sample data
 - `lib/submittedRequests.ts` – saves and loads requests in the Supabase table `training_requests`
+- `lib/courseData.ts` – loads courses from `courses` and saves names in `course_registrations`
 
 Before you start the app, create `.env.local` with the values from your Supabase project:
 

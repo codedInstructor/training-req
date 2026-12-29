@@ -3,12 +3,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { submitRequest } from "@/lib/actions";
 import { isTodayOrLater } from "@/lib/dates";
-import { departments, isDepartment } from "@/lib/departments";
+import { isDepartment } from "@/lib/departments";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 import { parseAmount, type Currency } from "@/lib/money";
 import { Button } from "./Button";
 import { ButtonLink } from "./ButtonLink";
+import { DepartmentField } from "./DepartmentField";
 import { FormField } from "./FormField";
 import { PriceField } from "./PriceField";
 import { RequestSuccess } from "./RequestSuccess";
@@ -142,20 +143,12 @@ export function RequestForm({
         )}
       </FormField>
 
-      <FormField label={labels.department} error={errors.department}>
-        {(control) => (
-          <select {...control} name="department" defaultValue="">
-            <option value="" disabled>
-              {labels.departmentPlaceholder}
-            </option>
-            {departments.map((department) => (
-              <option key={department} value={department}>
-                {departmentLabels[department]}
-              </option>
-            ))}
-          </select>
-        )}
-      </FormField>
+      <DepartmentField
+        label={labels.department}
+        placeholder={labels.departmentPlaceholder}
+        options={departmentLabels}
+        error={errors.department}
+      />
 
       <FormField label={labels.training} error={errors.training}>
         {(control) => <input {...control} name="training" type="text" maxLength={150} dir="auto" />}

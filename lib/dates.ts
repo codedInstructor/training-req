@@ -15,3 +15,12 @@ export function isTodayOrLater(isoDate: string): boolean {
 export function kuwaitDate(moment: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kuwait" }).format(new Date(moment));
 }
+
+/** The 24-hour time in Kuwait, such as "09:30", for a moment such as "2026-12-14T06:30:00Z". */
+export function kuwaitTime(moment: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kuwait",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(moment));
+}
