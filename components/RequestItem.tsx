@@ -2,6 +2,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import type { Role } from "@/lib/profile";
 import type { TrainingRequest } from "@/lib/requests";
+import { Avatar } from "./Avatar";
 import { RequestActions } from "./RequestActions";
 import { RequestField } from "./RequestField";
 import type { RequestLabels } from "./RequestList";
@@ -18,10 +19,15 @@ export function RequestItem({ request, role, locale, labels }: Props) {
     <li className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 xl:rounded-none xl:border-0 xl:border-t xl:px-5">
       <dl className="grid grid-cols-2 gap-4 xl:grid-cols-(--request-columns) xl:items-center">
         <RequestField label={fields.employee} className="col-span-2 xl:col-span-1">
-          <span className="block font-medium">
-            <bdi>{request.employee}</bdi>
+          <span className="flex items-center gap-3">
+            <Avatar name={request.employee} photo={request.photo} size="medium" />
+            <span className="min-w-0">
+              <span className="block font-medium">
+                <bdi>{request.employee}</bdi>
+              </span>
+              <span className="block text-sm text-muted">{departments[request.department]}</span>
+            </span>
           </span>
-          <span className="block text-sm text-muted">{departments[request.department]}</span>
         </RequestField>
         <RequestField label={fields.training} className="col-span-2 xl:col-span-1">
           <span className="block font-medium">

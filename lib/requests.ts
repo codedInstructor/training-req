@@ -8,6 +8,8 @@ export type RequestStatus = (typeof requestStatuses)[number];
 export type TrainingRequest = {
   id: string;
   employee: string;
+  /** Link to the employee's photo, or null if there is none. */
+  photo: string | null;
   department: Department;
   training: string;
   reason: string;

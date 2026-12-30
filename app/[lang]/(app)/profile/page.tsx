@@ -34,6 +34,7 @@ export default async function ProfilePage({ params }: PageProps<"/[lang]/profile
         <ProfileCard
           locale={lang}
           fields={account.fields}
+          photoLabels={profile.photo}
           departments={departments}
           errorLabels={{ message: profile.loadError, retry: loadError.retry }}
         />

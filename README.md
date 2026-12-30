@@ -31,6 +31,7 @@ SUPABASE_PUBLISHABLE_KEY=
 - Everyone who signs up is an employee. Employees read only their own requests and profile, and can withdraw a pending request.
 - A manager reads all requests and approves or rejects pending ones. Managers do not submit requests.
 - The database enforces these rules. To make someone a manager, set `role` to `manager` in their `profiles` row in Supabase.
+- Profile photos are in the private Supabase bucket `profile-photos`, as `<user id>/photo`. Only the owner and managers can open a photo, through `/photos/<user id>`. The browser cuts photos to a small square before it sends them.
 - Withdrawn requests stay in the table. Requests are only deleted when a user deletes their account.
 - In Supabase, switch off **Authentication > Sign In / Providers > Email > Confirm email**. New users can then sign in at once.
 

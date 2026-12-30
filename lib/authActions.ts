@@ -2,6 +2,7 @@
 
 import { isBirthDate } from "./dates";
 import { isDepartment } from "./departments";
+import { erasePhoto } from "./photoData";
 import {
   isEmail,
   isPasswordLength,
@@ -64,9 +65,11 @@ export async function logOut(): Promise<boolean> {
   return !error;
 }
 
-/** Deletes the signed-in user's account, profile, requests and registrations. */
+/** Deletes the signed-in user's account, profile, photo, requests and registrations. */
 export async function deleteAccount(): Promise<boolean> {
   const supabase = await getSupabase();
+  // First, because nobody can remove the photo once the account is gone.
+  if (!(await erasePhoto())) return false;
   const { error } = await supabase.rpc("delete_own_account");
   if (error) {
     console.error("Could not delete the account:", error.message);

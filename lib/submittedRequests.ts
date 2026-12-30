@@ -2,6 +2,7 @@ import "server-only";
 import { kuwaitDate } from "./dates";
 import type { Department } from "./departments";
 import type { Currency, Price } from "./money";
+import { getPhotoLinks } from "./photoData";
 import type {
   Decision,
   NewRequest,
@@ -16,6 +17,7 @@ const timeoutMs = 10_000;
 
 type Row = {
   id: number;
+  user_id: string;
   employee_name: string;
   department: Department;
   training: string;
@@ -29,10 +31,11 @@ type Row = {
   decision_note: string | null;
 };
 
-function toRequest(row: Row): TrainingRequest {
+function toRequest(row: Row, photos: Map<string, string>): TrainingRequest {
   return {
     id: String(row.id),
     employee: row.employee_name,
+    photo: photos.get(row.user_id) ?? null,
     department: row.department,
     training: row.training,
     reason: row.reason,
@@ -51,20 +54,23 @@ function toRequest(row: Row): TrainingRequest {
  */
 export async function getSubmittedRequests(): Promise<TrainingRequest[] | null> {
   const supabase = await getSupabase();
-  const { data, error } = await supabase
-    .from(table)
-    .select(
-      "id, employee_name, department, training, start_date, reason, provider, price, currency, status, submitted_at, decision_note",
-    )
-    .order("submitted_at", { ascending: false })
-    .abortSignal(AbortSignal.timeout(timeoutMs))
-    .overrideTypes<Row[], { merge: false }>();
+  const [{ data, error }, photos] = await Promise.all([
+    supabase
+      .from(table)
+      .select(
+        "id, user_id, employee_name, department, training, start_date, reason, provider, price, currency, status, submitted_at, decision_note",
+      )
+      .order("submitted_at", { ascending: false })
+      .abortSignal(AbortSignal.timeout(timeoutMs))
+      .overrideTypes<Row[], { merge: false }>(),
+    getPhotoLinks(),
+  ]);
 
   if (error) {
     console.error("Could not load requests:", error.message);
     return null;
   }
-  return data.map(toRequest);
+  return data.map((row) => toRequest(row, photos));
 }
 
 /** Saves a request. The database adds the user's name and department, the time and the pending status. Returns false if it was not saved. */

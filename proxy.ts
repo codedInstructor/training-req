@@ -74,6 +74,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and files such as favicon.ico.
-  matcher: ["/((?!_next|.*\\..*).*)"],
+  // Skip Next.js internals, photos (they have no language and check the user themselves) and files such as favicon.ico.
+  matcher: ["/((?!_next|photos/|.*\\..*).*)"],
 };
