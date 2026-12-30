@@ -1,5 +1,4 @@
 import "server-only";
-import { connection } from "next/server";
 import { kuwaitDate } from "./dates";
 import type { Department } from "./departments";
 import type { Currency, Price } from "./money";
@@ -40,10 +39,8 @@ function toRequest(row: Row): TrainingRequest {
 
 /** Every saved request, newest first. Returns null if the database does not answer. */
 export async function getSubmittedRequests(): Promise<TrainingRequest[] | null> {
-  // Load fresh requests for each visit, not once when the app is built.
-  await connection();
-
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from(table)
     .select(
       "id, employee_name, department, training, start_date, reason, provider, price, currency, status, submitted_at",
@@ -59,16 +56,15 @@ export async function getSubmittedRequests(): Promise<TrainingRequest[] | null> 
   return data.map(toRequest);
 }
 
-/** Saves a request. The database sets it as pending and adds the time. Returns false if it was not saved. */
+/** Saves a request. The database adds the user's name and department, the time and the pending status. Returns false if it was not saved. */
 export async function insertRequest(
   request: NewRequest,
   exchangedPrice: Price | null,
 ): Promise<boolean> {
-  const { error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { error } = await supabase
     .from(table)
     .insert({
-      employee_name: request.employee,
-      department: request.department,
       training: request.training,
       start_date: request.startsOn,
       reason: request.reason,

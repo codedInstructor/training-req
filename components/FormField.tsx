@@ -10,14 +10,17 @@ type ControlProps = {
 
 type Props = {
   label: string;
+  /** Short help that shows until there is an error. */
+  hint?: string;
   error?: string;
   children: (control: ControlProps) => ReactNode;
 };
 
 /** Label and error message around any text box or dropdown. */
-export function FormField({ label, error, children }: Props) {
+export function FormField({ label, hint, error, children }: Props) {
   const id = useId();
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
 
   return (
     <div>
@@ -30,8 +33,13 @@ export function FormField({ label, error, children }: Props) {
           error ? "border-rejected" : "border-control"
         }`,
         "aria-invalid": Boolean(error),
-        "aria-describedby": error ? errorId : undefined,
+        "aria-describedby": error ? errorId : hint ? hintId : undefined,
       })}
+      {hint && !error && (
+        <p id={hintId} className="mt-1.5 text-sm text-muted">
+          {hint}
+        </p>
+      )}
       <FieldError id={errorId} message={error} />
     </div>
   );

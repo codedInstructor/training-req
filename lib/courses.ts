@@ -1,4 +1,3 @@
-import type { Department } from "./departments";
 import type { Locale } from "./i18n";
 
 /** A course in one language, ready to show on screen. */
@@ -14,8 +13,6 @@ export type Course = {
   seats: number;
   seatsLeft: number;
 };
-
-export type NewRegistration = { courseId: number; employee: string; department: Department };
 
 export type RegistrationResult = "registered" | "duplicate" | "full" | "closed" | "failed";
 

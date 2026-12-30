@@ -16,7 +16,7 @@ export async function generateMetadata({
 export default async function CoursesPage({ params }: PageProps<"/[lang]/courses">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { courses, registration, departments, loadError } = getDictionary(lang);
+  const { courses, registration, loadError } = getDictionary(lang);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -30,7 +30,7 @@ export default async function CoursesPage({ params }: PageProps<"/[lang]/courses
       >
         <CourseList
           locale={lang}
-          labels={{ courses, registration, departments }}
+          labels={{ courses, registration }}
           errorLabels={{ message: courses.loadError, retry: loadError.retry }}
         />
       </Suspense>

@@ -24,3 +24,11 @@ export function kuwaitTime(moment: string): string {
     minute: "2-digit",
   }).format(new Date(moment));
 }
+
+/** True for a real YYYY-MM-DD date from 1900 until yesterday in Kuwait. */
+export function isBirthDate(isoDate: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate) || isoDate < "1900-01-01") return false;
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== isoDate) return false;
+  return isoDate < kuwaitDate(new Date().toISOString());
+}

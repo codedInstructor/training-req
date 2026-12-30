@@ -10,11 +10,10 @@ import { RegistrationForm } from "./RegistrationForm";
 type Props = {
   course: Course;
   labels: Dictionary["registration"];
-  departmentLabels: Dictionary["departments"];
 };
 
 /** Opens the registration form for one course. */
-export function RegisterButton({ course, labels, departmentLabels }: Props) {
+export function RegisterButton({ course, labels }: Props) {
   const [open, setOpen] = useState(false);
   const isFull = course.seatsLeft === 0;
 
@@ -30,11 +29,7 @@ export function RegisterButton({ course, labels, departmentLabels }: Props) {
       </Button>
       {open && (
         <Dialog title={course.title} onClose={() => setOpen(false)}>
-          <RegistrationForm
-            courseId={course.id}
-            labels={labels}
-            departmentLabels={departmentLabels}
-          />
+          <RegistrationForm courseId={course.id} labels={labels} />
         </Dialog>
       )}
     </>

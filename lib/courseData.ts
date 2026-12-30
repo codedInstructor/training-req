@@ -1,10 +1,8 @@
 import "server-only";
-import { connection } from "next/server";
 import {
   pickText,
   type Course,
   type CourseRow,
-  type NewRegistration,
   type RegistrationResult,
 } from "./courses";
 import { kuwaitDate, kuwaitTime } from "./dates";
@@ -15,10 +13,8 @@ const timeoutMs = 10_000;
 
 /** Courses that have not started, soonest first. Returns null if the database does not answer. */
 export async function getUpcomingCourses(locale: Locale): Promise<Course[] | null> {
-  // Load fresh seat numbers for each visit, not once when the app is built.
-  await connection();
-
-  const { data, error } = await getSupabase()
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
     .from("courses")
     .select(
       "id, title_en, title_ar, starts_at, duration_hours, location_en, location_ar, seats, seats_taken",
@@ -44,17 +40,12 @@ export async function getUpcomingCourses(locale: Locale): Promise<Course[] | nul
   }));
 }
 
-/** Saves a registration. The database counts the seats, so a course cannot be overbooked. */
-export async function insertRegistration(
-  registration: NewRegistration,
-): Promise<RegistrationResult> {
-  const { error } = await getSupabase()
+/** Registers the signed-in user. The database adds their name and department, and counts the seats, so a course cannot be overbooked. */
+export async function insertRegistration(courseId: number): Promise<RegistrationResult> {
+  const supabase = await getSupabase();
+  const { error } = await supabase
     .from("course_registrations")
-    .insert({
-      course_id: registration.courseId,
-      employee_name: registration.employee,
-      department: registration.department,
-    })
+    .insert({ course_id: courseId })
     .abortSignal(AbortSignal.timeout(timeoutMs));
 
   if (!error) return "registered";

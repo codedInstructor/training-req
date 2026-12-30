@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { CourseDetail } from "./CourseDetail";
 import { RegisterButton } from "./RegisterButton";
 
-export type CourseLabels = Pick<Dictionary, "courses" | "registration" | "departments">;
+export type CourseLabels = Pick<Dictionary, "courses" | "registration">;
 
 type Props = { course: Course; locale: Locale; labels: CourseLabels };
 
@@ -29,11 +29,7 @@ export function CourseCard({ course, locale, labels }: Props) {
         </CourseDetail>
       </dl>
       <div className="mt-auto">
-        <RegisterButton
-          course={course}
-          labels={labels.registration}
-          departmentLabels={labels.departments}
-        />
+        <RegisterButton course={course} labels={labels.registration} />
       </div>
     </li>
   );

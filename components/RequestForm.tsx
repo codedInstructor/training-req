@@ -3,13 +3,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { submitRequest } from "@/lib/actions";
 import { isTodayOrLater } from "@/lib/dates";
-import { isDepartment } from "@/lib/departments";
 import type { Dictionary } from "@/lib/dictionaries/en";
 import type { Locale } from "@/lib/i18n";
 import { parseAmount, type Currency } from "@/lib/money";
 import { Button } from "./Button";
 import { ButtonLink } from "./ButtonLink";
-import { DepartmentField } from "./DepartmentField";
+import { FormError } from "./FormError";
 import { FormField } from "./FormField";
 import { PriceField } from "./PriceField";
 import { RequestSuccess } from "./RequestSuccess";
@@ -17,8 +16,6 @@ import { StartDateField } from "./StartDateField";
 import { YesNoField, type YesNo } from "./YesNoField";
 
 type FieldName =
-  | "employee"
-  | "department"
   | "training"
   | "startsOn"
   | "reason"
@@ -31,7 +28,6 @@ type Props = {
   locale: Locale;
   homeHref: string;
   labels: Dictionary["form"];
-  departmentLabels: Dictionary["departments"];
   currencyNames: Dictionary["currencies"];
   dayDetailsLabels: Dictionary["dayDetails"];
   conversionLabels: Dictionary["conversion"];
@@ -42,7 +38,6 @@ export function RequestForm({
   locale,
   homeHref,
   labels,
-  departmentLabels,
   currencyNames,
   dayDetailsLabels,
   conversionLabels,
@@ -75,8 +70,6 @@ export function RequestForm({
     const data = new FormData(event.currentTarget);
     const text = (name: FieldName) => String(data.get(name) ?? "").trim();
 
-    const employee = text("employee");
-    const department = text("department");
     const training = text("training");
     const reason = text("reason");
     const provider = hasProvider === "yes" ? text("provider") : "";
@@ -85,8 +78,6 @@ export function RequestForm({
     const price = amount === null ? null : { amount, currency };
 
     const found: Errors = {};
-    if (!employee) found.employee = labels.errors.employee;
-    if (!isDepartment(department)) found.department = labels.errors.department;
     if (!training) found.training = labels.errors.training;
     if (!startsOn) found.startsOn = labels.errors.startsOn;
     else if (!isTodayOrLater(startsOn)) found.startsOn = labels.errors.startsOnPast;
@@ -95,7 +86,7 @@ export function RequestForm({
     if (hasProvider === "yes" && !provider) found.provider = labels.errors.provider;
     if (priceText.trim() && !price) found.price = labels.errors.price;
 
-    if (Object.keys(found).length > 0 || !isDepartment(department)) {
+    if (Object.keys(found).length > 0) {
       setErrors(found);
       return;
     }
@@ -103,7 +94,7 @@ export function RequestForm({
     setErrors({});
     isSaving.current = true;
     setSaving(true);
-    const request = { employee, department, training, startsOn, reason, provider, price };
+    const request = { training, startsOn, reason, provider, price };
     // The call itself fails when there is no internet connection.
     const saved = await submitRequest(request).catch(() => false);
     isSaving.current = false;
@@ -137,18 +128,7 @@ export function RequestForm({
       onSubmit={handleSubmit}
       className="mt-8 grid gap-6 rounded-lg border border-line bg-surface p-4 sm:p-8"
     >
-      <FormField label={labels.employee} error={errors.employee}>
-        {(control) => (
-          <input {...control} name="employee" type="text" autoComplete="name" maxLength={100} dir="auto" />
-        )}
-      </FormField>
-
-      <DepartmentField
-        label={labels.department}
-        placeholder={labels.departmentPlaceholder}
-        options={departmentLabels}
-        error={errors.department}
-      />
+      <p className="text-muted">{labels.fromProfile}</p>
 
       <FormField label={labels.training} error={errors.training}>
         {(control) => <input {...control} name="training" type="text" maxLength={150} dir="auto" />}
@@ -195,11 +175,7 @@ export function RequestForm({
         onCurrencyChange={setCurrency}
       />
 
-      {errors.save && (
-        <p role="alert" className="rounded-md bg-rejected-soft p-3 text-rejected">
-          {errors.save}
-        </p>
-      )}
+      <FormError message={errors.save} />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={saving}>

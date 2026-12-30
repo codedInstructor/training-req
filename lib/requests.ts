@@ -22,8 +22,11 @@ export type TrainingRequest = {
   status: RequestStatus;
 };
 
-/** What the employee fills in. The database adds the rest. */
-export type NewRequest = Omit<TrainingRequest, "id" | "submittedOn" | "status">;
+/** What the employee fills in. The database adds the rest, with the name and department from their profile. */
+export type NewRequest = Omit<
+  TrainingRequest,
+  "id" | "employee" | "department" | "submittedOn" | "status"
+>;
 
 type SampleRequest = Omit<TrainingRequest, "employee" | "training" | "reason" | "provider"> & {
   employee: LocalizedText;

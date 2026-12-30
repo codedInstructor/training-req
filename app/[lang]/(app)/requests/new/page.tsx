@@ -24,7 +24,6 @@ export default async function NewRequestPage({ params }: PageProps<"/[lang]/requ
         locale={lang}
         homeHref={`/${lang}`}
         labels={dict.form}
-        departmentLabels={dict.departments}
         currencyNames={dict.currencies}
         dayDetailsLabels={dict.dayDetails}
         conversionLabels={dict.conversion}
