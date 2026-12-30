@@ -2,7 +2,13 @@ import "server-only";
 import { kuwaitDate } from "./dates";
 import type { Department } from "./departments";
 import type { Currency, Price } from "./money";
-import type { NewRequest, RequestStatus, TrainingRequest } from "./requests";
+import type {
+  Decision,
+  NewRequest,
+  RequestStatus,
+  TrainingRequest,
+  UpdateResult,
+} from "./requests";
 import { getSupabase } from "./supabase";
 
 const table = "training_requests";
@@ -20,6 +26,7 @@ type Row = {
   currency: Currency | null;
   status: RequestStatus;
   submitted_at: string;
+  decision_note: string | null;
 };
 
 function toRequest(row: Row): TrainingRequest {
@@ -34,16 +41,20 @@ function toRequest(row: Row): TrainingRequest {
     price: row.price !== null && row.currency ? { amount: row.price, currency: row.currency } : null,
     submittedOn: kuwaitDate(row.submitted_at),
     status: row.status,
+    decisionNote: row.decision_note ?? "",
   };
 }
 
-/** Every saved request, newest first. Returns null if the database does not answer. */
+/**
+ * The requests this user may see, newest first: a manager gets all of them, an employee only their own.
+ * The database decides this. Returns null if the database does not answer.
+ */
 export async function getSubmittedRequests(): Promise<TrainingRequest[] | null> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from(table)
     .select(
-      "id, employee_name, department, training, start_date, reason, provider, price, currency, status, submitted_at",
+      "id, employee_name, department, training, start_date, reason, provider, price, currency, status, submitted_at, decision_note",
     )
     .order("submitted_at", { ascending: false })
     .abortSignal(AbortSignal.timeout(timeoutMs))
@@ -77,4 +88,34 @@ export async function insertRequest(
 
   if (error) console.error("Could not save the request:", error.message);
   return !error;
+}
+
+type Change = { status: Decision; decision_note: string | null } | { status: "withdrawn" };
+
+/** Changes a pending request. The database checks that this user may do it. */
+async function updatePendingRequest(id: string, change: Change): Promise<UpdateResult> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from(table)
+    .update(change)
+    .eq("id", id)
+    .eq("status", "pending")
+    .select("id")
+    .abortSignal(AbortSignal.timeout(timeoutMs));
+
+  if (error) {
+    console.error("Could not update the request:", error.message);
+    return "failed";
+  }
+  return data.length > 0 ? "saved" : "changed";
+}
+
+/** Marks the employee's own request as withdrawn. It stays in the database. */
+export function withdraw(id: string): Promise<UpdateResult> {
+  return updatePendingRequest(id, { status: "withdrawn" });
+}
+
+/** Saves the manager's decision. */
+export function decide(id: string, decision: Decision, note: string): Promise<UpdateResult> {
+  return updatePendingRequest(id, { status: decision, decision_note: note || null });
 }

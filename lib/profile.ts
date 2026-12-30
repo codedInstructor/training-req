@@ -1,5 +1,7 @@
 import type { Department } from "./departments";
 
+export type Role = "employee" | "manager";
+
 export type Profile = {
   name: string;
   email: string;

@@ -4,6 +4,7 @@ const styles: Record<RequestStatus, string> = {
   pending: "bg-pending-soft text-pending",
   approved: "bg-approved-soft text-approved",
   rejected: "bg-rejected-soft text-rejected",
+  withdrawn: "bg-withdrawn-soft text-withdrawn",
 };
 
 type Props = { status: RequestStatus; label: string };

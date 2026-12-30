@@ -14,6 +14,7 @@ const status: Record<RequestStatus, string> = {
   pending: "Pending",
   approved: "Approved",
   rejected: "Rejected",
+  withdrawn: "Withdrawn",
 };
 
 const currencies: Record<Currency, string> = {
@@ -29,15 +30,19 @@ export const en = {
   currencies,
   status,
   home: {
-    title: "All requests",
-    intro: "Every training request employees have submitted, newest first.",
+    managerTitle: "All requests",
+    managerIntro: "Every training request employees have submitted, newest first.",
+    employeeTitle: "My requests",
+    employeeIntro: "The training requests you have submitted, newest first.",
     submitRequest: "Submit a request",
     chartTitle: "Requests by status",
     empty: "No requests with this status.",
+    managerNone: "Employees have not submitted any requests yet.",
+    employeeNone: "You have not submitted any requests yet.",
     loading: "Loading requests…",
   },
   loadError: {
-    message: "Submitted requests did not load, so some may be missing from this list.",
+    message: "The requests did not load.",
     retry: "Try again",
   },
   courses: {
@@ -87,9 +92,40 @@ export const en = {
     submitted: "Submitted",
     status: "Status",
     noProvider: "No specific provider",
+    note: "Manager's note",
+  },
+  requestActions: {
+    cancel: "Cancel",
+    note: "Note for the employee (optional)",
+    approved: {
+      open: "Approve",
+      title: "Approve this request?",
+      warning: "You cannot change this decision later.",
+      confirm: "Approve request",
+      saving: "Approving…",
+    },
+    rejected: {
+      open: "Reject",
+      title: "Reject this request?",
+      warning: "You cannot change this decision later.",
+      confirm: "Reject request",
+      saving: "Rejecting…",
+    },
+    withdrawn: {
+      open: "Withdraw",
+      title: "Withdraw this request?",
+      warning: "Your manager will no longer review it. It stays in your list as withdrawn, and you cannot undo this.",
+      confirm: "Withdraw request",
+      saving: "Withdrawing…",
+    },
+    errors: {
+      changed: "This request has already changed. Close this window to see its new status.",
+      failed: "The change was not saved. Check your internet connection, then try again.",
+    },
   },
   form: {
     title: "Submit a training request",
+    loading: "Loading the form…",
     intro: "Tell your manager which training you want and why.",
     fromProfile: "Your name and department come from your profile.",
     training: "Which workshop or training do you want?",

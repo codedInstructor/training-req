@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { SignedInToken } from "@/components/SignedInToken";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getDictionary, hasLocale } from "@/lib/i18n";
 
@@ -20,6 +22,9 @@ export default async function AppLayout({ children, params }: LayoutProps<"/[lan
         ]}
       />
       {children}
+      <Suspense fallback={null}>
+        <SignedInToken />
+      </Suspense>
     </>
   );
 }

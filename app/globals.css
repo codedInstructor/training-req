@@ -19,11 +19,14 @@
   --color-approved-soft: #e0f3e8;
   --color-rejected: #a52a2a;
   --color-rejected-soft: #fbe6e4;
+  --color-withdrawn: #46576a;
+  --color-withdrawn-soft: #e6ebf0;
 
   /* Pie slices. Chosen so colour-blind people can tell them apart. */
   --color-chart-pending: #e8a317;
   --color-chart-approved: #2a9d6e;
   --color-chart-rejected: #a52a2a;
+  --color-chart-withdrawn: #64768a;
 }
 
 @layer base {

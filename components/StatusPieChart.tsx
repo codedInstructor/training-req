@@ -8,6 +8,7 @@ const colors: Record<RequestStatus, { slice: string; number: string; key: string
   pending: { slice: "fill-chart-pending", number: "fill-ink", key: "bg-chart-pending" },
   approved: { slice: "fill-chart-approved", number: "fill-white", key: "bg-chart-approved" },
   rejected: { slice: "fill-chart-rejected", number: "fill-white", key: "bg-chart-rejected" },
+  withdrawn: { slice: "fill-chart-withdrawn", number: "fill-white", key: "bg-chart-withdrawn" },
 };
 
 // Numbers do not fit on slices smaller than this. The list beside the pie always shows them.
@@ -66,13 +67,13 @@ export function StatusPieChart({ title, items }: Props) {
             );
           })}
         </svg>
-        <ul className="grid min-w-0 flex-1 gap-1 md:grid-cols-3 md:gap-6">
+        <ul className="grid min-w-0 flex-1 gap-1 md:grid-cols-2 md:gap-4 lg:grid-cols-4">
           {items.map(({ status, label, count }) => (
             <li
               key={status}
               onPointerEnter={() => setActive(status)}
               onPointerLeave={() => setActive(null)}
-              className={`flex items-center gap-2.5 py-1 transition-opacity md:flex-wrap md:border-s md:border-line md:ps-6 motion-reduce:transition-none ${fade(status)}`}
+              className={`flex items-center gap-2.5 py-1 transition-opacity md:flex-wrap md:border-s md:border-line md:ps-4 motion-reduce:transition-none ${fade(status)}`}
             >
               <span aria-hidden="true" className={`size-3 shrink-0 rounded-xs ${colors[status].key}`} />
               <span>{label}</span>
